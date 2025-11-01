@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+  <h1 class="text-3xl font-bold mb-2">Pokédex</h1>
+
+  <!-- Filter bar -->
+  <div class="flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('index') }}" class="px-3 py-1 rounded {{ 'bg-gray-800 text-white' if not selected_type else 'bg-gray-200' }}">All</a>
+    {% for t in types %}
+      <a href="{{ url_for('filter_by_type', type_name=t) }}"
+         class="px-3 py-1 rounded {{ 'bg-red-500 text-white' if t == selected_type else 'bg-gray-200' }}">
+        {{ t|capitalize }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- grid -->
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+  {% for p in pokemons %}
+    <a href="{{ url_for('pokemon_detail', name=p.name) }}" class="block bg-white rounded-lg p-3 shadow hover:shadow-lg transition">
+      {% if p.image %}
+        <img src="{{ p.image }}" alt="{{ p.name }}" class="mx-auto w-20 h-20 object-contain" />
+      {% else %}
+        <div class="w-20 h-20 bg-gray-100 mx-auto rounded flex items-center justify-center">?</div>
+      {% endif %}
+      <h3 class="capitalize text-center mt-2 font-semibold">{{ p.name }}</h3>
+      <p class="text-center text-sm text-gray-500">{{ p.types | join(', ') }}</p>
+    </a>
+  {% endfor %}
+</div>
+
+<!-- pagination -->
+<div class="mt-6 flex justify-center items-center gap-4">
+  {% if selected_type %}
+    <!-- pagination for type route -->
+    {% set prev_disabled = (page <= 0) %}
+    <a class="px-4 py-2 rounded {{ 'bg-gray-300' if prev_disabled else 'bg-gray-200' }}" {% if not prev_disabled %} href="{{ url_for('filter_by_type', type_name=selected_type, page=page-1) }}" {% endif %}>Prev</a>
+    <span>Page {{ page + 1 }}</span>
+    <a class="px-4 py-2 rounded bg-gray-200" href="{{ url_for('filter_by_type', type_name=selected_type, page=page+1) }}">Next</a>
+  {% else %}
+    <a class="px-4 py-2 rounded {{ 'bg-gray-300' if page <= 0 else 'bg-gray-200' }}" {% if page > 0 %} href="{{ url_for('index', page=page-1) }}" {% endif %}>Prev</a>
+    <span>Page {{ page + 1 }}</span>
+    <a class="px-4 py-2 rounded bg-gray-200" href="{{ url_for('index', page=page+1) }}">Next</a>
+  {% endif %}
+</div>
+{% endblock %}
